@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#090b18"><title>Arcade Hub 2.0</title>
+<style>
+:root{color-scheme:dark;--ink:#f7f7ff;--muted:#aeb5cc;--line:#ffffff25;--purple:#a78bfa;--mint:#70e7d7}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#090b18;color:var(--ink);font-family:system-ui,-apple-system,Segoe UI,sans-serif}
+body:before{content:"";position:fixed;inset:-20%;z-index:-1;background:radial-gradient(ellipse at 15% 20%,#7547d855,transparent 35%),radial-gradient(ellipse at 85% 35%,#18b8b055,transparent 32%),radial-gradient(ellipse at 55% 95%,#c04b9850,transparent 35%);filter:blur(30px)}
+.wrap{width:min(1000px,calc(100% - 28px));margin:auto;padding:24px 0 48px}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:46px}.brand{font-weight:900;letter-spacing:.15em;display:flex;gap:10px;align-items:center}.logo{display:grid;place-items:center;width:38px;height:38px;border-radius:13px;background:linear-gradient(135deg,var(--purple),var(--mint));color:#101020}
+.pill{font-size:12px;color:var(--muted);border:1px solid var(--line);padding:8px 12px;border-radius:99px}
+.hero{text-align:center;margin:0 auto 30px}.eyebrow{font-size:11px;color:#c6b7ff;letter-spacing:.2em;font-weight:800}h1{font-size:clamp(40px,8vw,72px);letter-spacing:-.06em;line-height:1;margin:12px 0}h1 span{background:linear-gradient(90deg,#fff,#b9a6ff,#70e7d7);color:transparent;background-clip:text}.hero p{color:var(--muted);line-height:1.6;margin:0}
+.tabs{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;margin:26px 0}.tab,.action{border:1px solid var(--line);border-radius:12px;background:#ffffff0c;color:white;padding:10px 15px;font:inherit;cursor:pointer}.tab.active,.action.primary{background:linear-gradient(90deg,#b9a6ff,#70e7d7);color:#111222;border:0;font-weight:800}
+.panel{border:1px solid var(--line);background:#ffffff0d;backdrop-filter:blur(16px);border-radius:22px;padding:clamp(18px,4vw,30px);box-shadow:0 18px 50px #0003;max-width:720px;margin:auto}
+.panel h2{margin:0 0 7px;font-size:24px}.desc{color:var(--muted);margin:0 0 22px;font-size:14px}
+.game{display:none}.game.active{display:block}.big{font-size:clamp(42px,9vw,72px);text-align:center;margin:18px 0}.center{text-align:center}.status{min-height:26px;color:#cfc5ff;font-weight:650;margin:14px 0}
+.action{min-width:115px;margin:4px}.action:focus-visible,.tab:focus-visible{outline:3px solid white;outline-offset:3px}
+#target{width:150px;height:150px;border-radius:50%;border:0;background:linear-gradient(135deg,#a78bfa,#70e7d7);font-size:22px;font-weight:900;color:#101020;cursor:pointer;touch-action:manipulation}
+#target:disabled{opacity:.5;cursor:default}
+.memory{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;max-width:440px;margin:auto}.tile{aspect-ratio:1;border:1px solid var(--line);border-radius:14px;background:#ffffff10;color:white;font-size:clamp(20px,5vw,32px);cursor:pointer}.tile.revealed{background:#a78bfa30;border-color:#b9a6ff}.tile:disabled{cursor:default}
+#number{font-size:clamp(44px,10vw,76px);font-weight:900;letter-spacing:.08em;text-align:center;margin:25px 0}
+input{width:min(240px,100%);padding:13px;border-radius:12px;border:1px solid var(--line);background:#080a16;color:white;font:inherit;text-align:center;font-size:20px}
+footer{text-align:center;color:#8991aa;font-size:12px;margin-top:24px;line-height:1.6}
+@media(max-width:480px){header{margin-bottom:35px}.pill{font-size:10px}.memory{gap:6px}.tile{border-radius:10px}}
+</style>
+</head>
+<body><main class="wrap">
+<header><div class="brand"><div class="logo">✦</div> ARCADE</div><div class="pill">GAME HUB 2.0 · BUILT-IN GAMES</div></header>
+<section class="hero"><div class="eyebrow">NO EXTRA GAME SITES NEEDED</div><h1>THE <span>GAME HUB</span></h1><p>Choose a mini-game and play right here.</p></section>
+<nav class="tabs" aria-label="Choose a game">
+<button class="tab active" data-game="reaction">⚡ Reaction</button><button class="tab" data-game="memory">🧠 Memory</button><button class="tab" data-game="guess">🔢 Number Guess</button>
+</nav>
+<section class="panel">
+<div class="game active" id="reaction"><h2>Reaction Test</h2><p class="desc">Wait until the circle turns green, then tap it as quickly as you can.</p><div class="big"><button id="target" disabled>WAIT</button></div><div class="center"><button class="action primary" id="startReaction">Start</button><div class="status" id="reactionStatus" aria-live="polite">Press Start when you're ready.</div><div>Best time: <strong id="best">—</strong></div></div></div>
+<div class="game" id="memory"><h2>Memory Match</h2><p class="desc">Flip two tiles at a time and find all six matching pairs.</p><div class="memory" id="memoryBoard"></div><div class="center"><div class="status" id="memoryStatus" aria-live="polite">Moves: 0 · Pairs: 0/6</div><button class="action primary" id="resetMemory">Shuffle & restart</button></div></div>
+<div class="game" id="guess"><h2>Number Guess</h2><p class="desc">I'm thinking of a number from 1 to 100. Can you find it?</p><div id="number">?</div><div class="center"><input id="guessInput" type="number" min="1" max="100" placeholder="Your guess" aria-label="Your guess"><div><button class="action primary" id="guessButton">Guess</button><button class="action" id="newNumber">New game</button></div><div class="status" id="guessStatus" aria-live="polite">Enter a number from 1 to 100.</div><div>Attempts: <strong id="attempts">0</strong></div></div></div>
+</section>
+<footer>These mini-games run inside this page. School or device network rules may still restrict access to the page itself.</footer>
+</main>
+<script>
+const tabs=[...document.querySelectorAll('.tab')],games=[...document.querySelectorAll('.game')];
+tabs.forEach(t=>t.addEventListener('click',()=>{tabs.forEach(x=>x.classList.toggle('active',x===t));games.forEach(g=>g.classList.toggle('active',g.id===t.dataset.game));}));
+let reactionTimer=null,readyAt=0,waiting=false,best=null;
+const target=document.getElementById('target'),rStatus=document.getElementById('reactionStatus');
+document.getElementById('startReaction').addEventListener('click',()=>{
+ clearTimeout(reactionTimer);waiting=false;target.disabled=true;target.textContent='WAIT';target.style.background='linear-gradient(135deg,#a78bfa,#70e7d7)';rStatus.textContent='Watch the circle…';
+ reactionTimer=setTimeout(()=>{waiting=true;readyAt=performance.now();target.disabled=false;target.textContent='TAP!';target.style.background='linear-gradient(135deg,#75f0a8,#35d5a6)';rStatus.textContent='GO!'},1200+Math.random()*2800);
+});
+target.addEventListener('click',()=>{if(!waiting)return;const ms=Math.round(performance.now()-readyAt);waiting=false;target.disabled=true;target.textContent=ms+' ms';target.style.background='linear-gradient(135deg,#a78bfa,#70e7d7)';rStatus.textContent='Your reaction time: '+ms+' ms';if(best===null||ms<best){best=ms;document.getElementById('best').textContent=ms+' ms';}});
+target.addEventListener('pointerdown',()=>{if(!waiting&&target.disabled&&rStatus.textContent.startsWith('Watch')){clearTimeout(reactionTimer);rStatus.textContent='Too soon! Press Start and wait for green.';}});
+const symbols=['🐸','🚀','🍉','⭐','🎧','🐙'],board=document.getElementById('memoryBoard');let deck=[],first=null,lock=false,moves=0,pairs=0;
+function setupMemory(){deck=[...symbols,...symbols].sort(()=>Math.random()-.5);first=null;lock=false;moves=0;pairs=0;board.innerHTML='';deck.forEach((s,i)=>{const b=document.createElement('button');b.className='tile';b.textContent='?';b.setAttribute('aria-label','Hidden tile '+(i+1));b.addEventListener('click',()=>flip(i,b));board.appendChild(b);});updateMemory();}
+function updateMemory(){document.getElementById('memoryStatus').textContent=`Moves: ${moves} · Pairs: ${pairs}/6`;}
+function flip(i,b){if(lock||b.disabled||b.classList.contains('revealed'))return;b.textContent=deck[i];b.classList.add('revealed');b.setAttribute('aria-label',deck[i]);if(first===null){first={i,b};return;}moves++;if(deck[first.i]===deck[i]){first.b.disabled=true;b.disabled=true;first=null;pairs++;updateMemory();if(pairs===6)document.getElementById('memoryStatus').textContent=`You matched them all in ${moves} moves!`;return;}lock=true;const old=first;first=null;updateMemory();setTimeout(()=>{old.b.textContent='?';b.textContent='?';old.b.classList.remove('revealed');b.classList.remove('revealed');old.b.setAttribute('aria-label','Hidden tile');b.setAttribute('aria-label','Hidden tile');lock=false;},750);}
+document.getElementById('resetMemory').addEventListener('click',setupMemory);setupMemory();
+let answer=0,tries=0,done=false;const guessInput=document.getElementById('guessInput'),guessStatus=document.getElementById('guessStatus');
+function newGuess(){answer=1+Math.floor(Math.random()*100);tries=0;done=false;guessInput.value='';guessInput.disabled=false;document.getElementById('guessButton').disabled=false;document.getElementById('number').textContent='?';document.getElementById('attempts').textContent='0';guessStatus.textContent='Enter a number from 1 to 100.';guessInput.focus();}
+function makeGuess(){if(done)return;const n=Number(guessInput.value);if(!Number.isInteger(n)||n<1||n>100){guessStatus.textContent='Please enter a whole number from 1 to 100.';return;}tries++;document.getElementById('attempts').textContent=tries;if(n===answer){guessStatus.textContent=`Correct! You got it in ${tries} ${tries===1?'try':'tries'}.`;document.getElementById('number').textContent=answer;done=true;guessInput.disabled=true;document.getElementById('guessButton').disabled=true;}else guessStatus.textContent=n<answer?'Too low — try a higher number!':'Too high — try a lower number!';guessInput.select();}
+document.getElementById('guessButton').addEventListener('click',makeGuess);guessInput.addEventListener('keydown',e=>{if(e.key==='Enter')makeGuess();});document.getElementById('newNumber').addEventListener('click',newGuess);newGuess();
+</script></body></html>
